@@ -1,0 +1,22 @@
+<nav class="nav-bar">
+  <div class="nav-header">
+    <div class="logo">
+      LOGO
+    </div>
+    <h1 class="nav-title">
+      AdminWebAngular
+    </h1>
+    <button
+      type="button"
+      class="menu-button"
+      (click)="toggleMenu()">☰</button>
+  </div>
+
+  @if (menuOpen) {
+    <div class="menu-options">
+      <a routerLink="/purchase-orders">Órdenes de compra</a>
+      <a routerLink="/products">Productos</a>
+      <a routerLink="/categories">Categorías</a>
+    </div>
+  }
+</nav>
