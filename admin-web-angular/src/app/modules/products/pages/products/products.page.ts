@@ -134,7 +134,6 @@ export class ProductsPage implements OnInit {
   //Desglose de datos de tabla para insertar los datos de los productos
   public productColumns: TableColumn<Product>[] = [
     { key: 'name', header: 'Nombre' },
-    { key: 'description', header: 'Descripción' },
     { key: 'category.name', header: 'Categoría' },
     { key: 'productStatus.name', header: 'Estado' },
     { key: 'price', header: 'Precio', align: 'right', format: 'currency' },
