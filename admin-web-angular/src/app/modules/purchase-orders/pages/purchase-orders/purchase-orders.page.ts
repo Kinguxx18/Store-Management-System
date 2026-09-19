@@ -1,8 +1,10 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { PurchaseOrder } from '@models/purchaseOrder/purchase-order.model';
 import { PurchaseOrderFilters } from 'src/app/types/purchaseOrder/purchase-order-filters.model';
 import { PurchaseOrderService } from '@services/purchase-order/purchase-order.service';
 import { TableColumn } from '@shared/components/table/table.component';
+import { formatDate } from '@angular/common';
+import { ValidationTranslatorService } from '@shared/translator/validation-translator.service';
 
 @Component({
   selector: 'app-purchase-orders',
@@ -12,6 +14,7 @@ import { TableColumn } from '@shared/components/table/table.component';
 })
 export class PurchaseOrdersPage implements OnInit {
   private purchaseOrderService = inject(PurchaseOrderService);
+  private validationTranslator = inject(ValidationTranslatorService);
 
   public orders = signal<PurchaseOrder[]>([]);
   public showModal = signal(false);
@@ -25,12 +28,22 @@ export class PurchaseOrdersPage implements OnInit {
   public filterTotalFrom = signal<number | null>(null);
   public filterTotalTo = signal<number | null>(null);
 
+  protected filterErrors = signal<string[]>([]);
+
   protected onPhoneFilterInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     const onlyDigits = input.value.replace(/\D/g, '');
     input.value = onlyDigits;
     this.filterPhone.set(onlyDigits);
   }
+
+  // Formatear las columnas de la tabla
+  ordersFormatted = computed(() =>
+    this.orders().map(order => ({
+      ...order,
+      purchaseDate: formatDate(order.purchaseDate, 'dd/MM/yyyy HH:mm', 'en-US'),
+    }))
+  );
 
   //Formato de tabla de cargado de Purchase Orders
   public columns: TableColumn<PurchaseOrder>[] = [
@@ -65,7 +78,17 @@ export class PurchaseOrdersPage implements OnInit {
     };
 
     this.purchaseOrderService.getPurchaseOrders(filters).subscribe({
-      next: (response) => this.orders.set(response.data.flat()),
+      next: (response) => {
+        if (!response.success) {
+          this.filterErrors.set(
+            (response.messages ?? []).map((message: string) => this.validationTranslator.translate(message))
+          );
+          return;
+        }
+
+        this.filterErrors.set([]);
+        this.orders.set(response.data.flat());
+      },
       error: (error) => console.error(error),
     });
   }
@@ -79,6 +102,7 @@ export class PurchaseOrdersPage implements OnInit {
     this.filterDateTo.set('');
     this.filterTotalFrom.set(null);
     this.filterTotalTo.set(null);
+    this.filterErrors.set([]);
     this.loadOrders();
   }
 
